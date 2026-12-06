@@ -64,6 +64,9 @@
                 <button type="button" id="btn-sound" onclick="toggleSound()" class="btn-toy aa-btn-neutral" title="Activar o silenciar sonido">
                     🔊
                 </button>
+                <button type="button" id="btn-instalar-app" onclick="window.AstroPWA.instalarApp()" class="btn-toy aa-btn-success" title="Instalar AstroAula como aplicación" hidden>
+                    <span>📲</span> <span class="aa-hide-sm">Instalar</span>
+                </button>
             </nav>
         </div>
     </header>
@@ -346,6 +349,8 @@
     <script src="./js/generators-primaria.js"></script>
     <script src="./js/generators-media.js"></script>
     <script src="./js/scratchpad.js"></script>
+    <script src="./js/cloud-sync.js"></script>
+    <script src="./js/pwa-install.js"></script>
     <script src="./js/app.js"></script>
 </body>
 </html>
