@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#312e81">
+    <meta name="description" content="AstroAula: plataforma educativa gratuita e interactiva de matemáticas para Primaria (1° a 6° grado) y Bachillerato / Secundaria (1° a 6° año), con modo práctica, pizarra y soporte offline.">
+    <title>AstroAula 🚀 Matemáticas Primaria y Bachillerato</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="aa-body aa-stars">
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- BARRA SUPERIOR -->
+    <header class="aa-header">
+        <div class="aa-header-inner">
+            <button type="button" onclick="openProfileModal()" class="aa-profile-pill" title="Editar perfil de estudiante">
+                <div id="header-avatar" class="aa-avatar">🧑‍🚀</div>
+                <div class="aa-profile-meta">
+                    <div class="aa-profile-name-row">
+                        <span id="header-name" class="aa-profile-name">Explorador</span>
+                        <span class="aa-edit-icon">✏️</span>
+                    </div>
+                    <div id="header-rank" class="aa-profile-rank">Nivel 1 • Fundamentos</div>
+                </div>
+            </button>
+
+            <div class="aa-track-switch" role="group" aria-label="Nivel educativo">
+                <button type="button" id="track-btn-primary" onclick="setTrack('primary')" class="aa-track-btn is-active">
+                    🪐 Primaria (1°–6°)
+                </button>
+                <button type="button" id="track-btn-secondary" onclick="setTrack('secondary')" class="aa-track-btn">
+                    🔬 Bachillerato (1°–6°)
+                </button>
+            </div>
+
+            <div class="aa-stats-row">
+                <div class="aa-stat-chip aa-stat-stars" title="Puntos / Estrellas acumuladas">
+                    <span id="stat-stars-icon">⭐</span>
+                    <span id="header-stars">0</span>
+                    <span id="stat-stars-label" class="aa-stat-sub">Estrellas</span>
+                </div>
+                <div class="aa-stat-chip aa-stat-gems" title="Astrogemas / XP">
+                    <span id="stat-gems-icon">💎</span>
+                    <span id="header-gems">0</span>
+                    <span id="stat-gems-label" class="aa-stat-sub">Gemas</span>
+                </div>
+            </div>
+
+            <nav class="aa-nav">
+                <button type="button" onclick="navigate('grades')" class="btn-toy aa-btn-primary">
+                    <span>🗺️</span> <span class="aa-hide-sm">Niveles</span>
+                </button>
+                <button type="button" onclick="navigate('trophies')" class="btn-toy aa-btn-accent">
+                    <span>🏆</span> <span class="aa-hide-sm">Logros</span>
+                </button>
+                <button type="button" onclick="openDataModal()" class="btn-toy aa-btn-neutral" title="Respaldo, certificado y modo docente">
+                    <span>💾</span> <span class="aa-hide-sm">Datos</span>
+                </button>
+                <button type="button" id="btn-sound" onclick="toggleSound()" class="btn-toy aa-btn-neutral" title="Activar o silenciar sonido">
+                    🔊
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="aa-main">
+
+        <!-- VISTA 1: SELECCIÓN DE GRADO / AÑO -->
+        <section id="view-grades" class="aa-card animate-pop">
+            <div class="aa-hero">
+                <span id="hero-badge" class="aa-badge">AstroAula • Acceso Público y Gratuito</span>
+                <h1 id="hero-title" class="aa-h1">Elige tu Planeta de Grado 🚀</h1>
+                <p id="hero-subtitle" class="aa-subtitle">
+                    Cada nivel incluye 3 fases y 9 misiones interactivas con apoyo visual, modo práctica y pizarra integrada.
+                </p>
+                <div id="offline-status-banner" class="aa-offline-pill">
+                    ⚡ Listo para funcionar sin conexión a internet tras cargar
+                </div>
+            </div>
+
+            <div id="grades-grid" class="aa-grid-3"></div>
+        </section>
+
+        <!-- VISTA 2: MAPA DE FASES Y MISIONES -->
+        <section id="view-world" class="aa-card hidden animate-pop">
+            <div class="aa-world-top">
+                <div class="aa-world-left">
+                    <button type="button" onclick="navigate('grades')" class="btn-toy aa-btn-neutral aa-btn-sm">
+                        ⬅ Volver
+                    </button>
+                    <div>
+                        <div class="aa-world-title-row">
+                            <span id="world-grade-icon" class="aa-world-emoji">🌱</span>
+                            <h2 id="world-grade-title" class="aa-h2">1er Grado</h2>
+                        </div>
+                        <p id="world-grade-subtitle" class="aa-muted">6 - 7 años • Fundamentos</p>
+                    </div>
+                </div>
+
+                <div class="aa-progress-summary">
+                    <div>
+                        <div class="aa-mini-label">Progreso del Nivel</div>
+                        <div id="world-progress-text" class="aa-progress-value">0 / 9 Misiones</div>
+                    </div>
+                    <span id="world-medal-icon" class="aa-world-medal">🏅</span>
+                </div>
+            </div>
+
+            <div id="phases-container" class="aa-phases-list"></div>
+        </section>
+
+        <!-- VISTA 3: MISIÓN ACTIVA -->
+        <section id="view-mission" class="aa-card hidden animate-pop">
+            <div class="aa-mission-hud">
+                <button type="button" onclick="confirmExitMission()" class="btn-toy aa-btn-neutral aa-btn-sm">
+                    ✖ Salir
+                </button>
+
+                <div class="aa-hud-group">
+                    <div id="mission-lives" class="aa-lives-pill" title="Vidas o energía de simulación">❤️❤️❤️</div>
+                    <div id="mission-streak-badge" class="aa-streak-pill">
+                        🔥 <span id="mission-streak-text">Racha 0</span>
+                    </div>
+                    <button type="button" id="btn-practice-mode" onclick="togglePracticeMode()" class="btn-toy aa-btn-mode" title="Alternar entre Misión (con energía) y Práctica Libre (sin perder energía)">
+                        🎯 Modo Misión
+                    </button>
+                </div>
+
+                <div class="aa-hud-tools">
+                    <button type="button" id="btn-magic-hint" onclick="toggleMagicHint()" class="btn-toy aa-btn-purple aa-btn-sm">
+                        💡 Pista
+                    </button>
+                    <button type="button" id="btn-scratchpad" onclick="toggleScratchpad()" class="btn-toy aa-btn-teal aa-btn-sm">
+                        📝 Pizarra
+                    </button>
+                </div>
+            </div>
+
+            <div class="aa-bar-wrap">
+                <div class="aa-bar-meta">
+                    <span id="mission-header-name" class="aa-bar-topic">Fase 1 • Misión 1</span>
+                    <span id="mission-step-text">Reto 1 de 8</span>
+                </div>
+                <div class="aa-progress-track">
+                    <div id="mission-progress-bar" class="aa-progress-fill" style="width: 12.5%;"></div>
+                </div>
+            </div>
+
+            <div id="magic-hint-box" class="hidden aa-hint-box animate-pop">
+                <span class="aa-hint-emoji">🧙‍♂️</span>
+                <div>
+                    <div id="magic-hint-heading" class="aa-hint-title">Pista Guiada:</div>
+                    <p id="magic-hint-text" class="aa-hint-body"></p>
+                </div>
+            </div>
+
+            <!-- PIZARRA DE CÁLCULO RÁPIDO -->
+            <div id="scratchpad-panel" class="hidden aa-scratchpad animate-pop">
+                <div class="aa-scratchpad-head">
+                    <span class="aa-scratchpad-title">📝 Cuaderno de Borrador / Cálculos</span>
+                    <div class="aa-scratchpad-actions">
+                        <button type="button" onclick="setScratchColor('#1e293b')" class="aa-swatch" style="background:#1e293b" title="Tinta oscura"></button>
+                        <button type="button" onclick="setScratchColor('#0284c7')" class="aa-swatch" style="background:#0284c7" title="Tinta azul"></button>
+                        <button type="button" onclick="setScratchColor('#dc2626')" class="aa-swatch" style="background:#dc2626" title="Tinta roja"></button>
+                        <button type="button" onclick="clearScratchpad()" class="btn-toy aa-btn-neutral aa-btn-xs">🧹 Limpiar</button>
+                        <button type="button" onclick="toggleScratchpad()" class="btn-toy aa-btn-neutral aa-btn-xs">Cerrar</button>
+                    </div>
+                </div>
+                <canvas id="scratchpad-canvas" width="720" height="190" class="aa-scratchpad-canvas"></canvas>
+            </div>
+
+            <div id="question-container" class="aa-question-box">
+                <div id="question-tag" class="aa-question-tag">Reto Matemático</div>
+                <h3 id="question-prompt" class="aa-question-prompt">Cargando ejercicio...</h3>
+                <div id="question-visual" class="aa-question-visual"></div>
+            </div>
+
+            <div id="feedback-banner" class="hidden aa-feedback animate-pop"></div>
+
+            <div id="options-grid" class="aa-options-grid"></div>
+        </section>
+
+        <!-- VISTA 4: RESULTADO DE MISIÓN -->
+        <section id="view-result" class="aa-card hidden aa-center animate-pop">
+            <div id="res-icon" class="aa-res-icon animate-float">🎉</div>
+            <h2 id="res-title" class="aa-h2">¡Misión Completada!</h2>
+            <p id="res-desc" class="aa-subtitle">Has superado este reto con éxito.</p>
+
+            <div id="res-stars" class="aa-res-stars">⭐⭐⭐</div>
+
+            <div class="aa-res-grid">
+                <div class="aa-res-stat aa-res-stat-ok">
+                    <div class="aa-mini-label">Aciertos</div>
+                    <div id="res-accuracy" class="aa-res-num">8/8</div>
+                </div>
+                <div class="aa-res-stat aa-res-stat-gem">
+                    <div id="res-gems-label" class="aa-mini-label">Recompensa</div>
+                    <div id="res-gems" class="aa-res-num">+25</div>
+                </div>
+                <div class="aa-res-stat aa-res-stat-str">
+                    <div class="aa-mini-label">Mejor Racha</div>
+                    <div id="res-streak" class="aa-res-num">8 🔥</div>
+                </div>
+            </div>
+
+            <div id="res-badge-unlocked" class="hidden aa-badge-banner">
+                <span id="res-badge-emoji" class="aa-badge-emoji">🏅</span>
+                <div>
+                    <div class="aa-mini-label">¡Nuevo Logro Desbloqueado!</div>
+                    <div id="res-badge-name" class="aa-badge-name">Maestro de Fase</div>
+                </div>
+            </div>
+
+            <div class="aa-res-actions">
+                <button type="button" id="btn-next-mission" onclick="playNextMission()" class="btn-toy aa-btn-success">
+                    Siguiente Misión 🚀
+                </button>
+                <button type="button" onclick="retryCurrentMission()" class="btn-toy aa-btn-accent">
+                    🔄 Repetir
+                </button>
+                <button type="button" onclick="openWorld(state.activeGrade, state.activeTrack)" class="btn-toy aa-btn-neutral">
+                    🗺️ Mapa del Nivel
+                </button>
+            </div>
+        </section>
+
+        <!-- VISTA 5: SALA DE LOGROS Y TROFEOS -->
+        <section id="view-trophies" class="aa-card hidden animate-pop">
+            <div class="aa-section-head">
+                <div>
+                    <h2 class="aa-h2">🏆 Sala de Logros y Certificados</h2>
+                    <p class="aa-muted">Completa misiones y niveles para desbloquear insignias y emitir tu constancia de avance.</p>
+                </div>
+                <div class="aa-row-gap">
+                    <button type="button" onclick="openCertificateModal()" class="btn-toy aa-btn-success aa-btn-sm">
+                        🎓 Constancia / Boletín
+                    </button>
+                    <button type="button" onclick="navigate('grades')" class="btn-toy aa-btn-primary aa-btn-sm">
+                        Ir a Niveles 🚀
+                    </button>
+                </div>
+            </div>
+
+            <div id="trophies-grid" class="aa-trophies-grid"></div>
+        </section>
+    </main>
+
+    <!-- MODAL DE PERFIL -->
+    <div id="profile-modal" class="hidden aa-modal-backdrop">
+        <div class="aa-modal animate-pop">
+            <h3 class="aa-modal-title">Perfil de Estudiante 🧑‍🚀</h3>
+            <p class="aa-muted aa-center">Tu nombre aparecerá en tu constancia de avance y progreso guardado.</p>
+
+            <label for="input-player-name" class="aa-label">Nombre o Apodo:</label>
+            <input id="input-player-name" type="text" maxlength="22" placeholder="Ej. Mateo, Sofía..." class="aa-input">
+
+            <label class="aa-label">Elige tu Avatar:</label>
+            <div id="avatar-selector" class="aa-avatar-grid"></div>
+
+            <div class="aa-modal-footer">
+                <button type="button" onclick="closeProfileModal()" class="btn-toy aa-btn-neutral">Cancelar</button>
+                <button type="button" onclick="saveProfile()" class="btn-toy aa-btn-success">Guardar ✔</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE MINI-GUÍA -->
+    <div id="guide-modal" class="hidden aa-modal-backdrop">
+        <div class="aa-modal animate-pop">
+            <div class="aa-guide-head">
+                <span class="aa-guide-icon">📘</span>
+                <h3 id="guide-title" class="aa-modal-title">Guía Rápida</h3>
+            </div>
+            <div id="guide-content" class="aa-guide-body"></div>
+            <div class="aa-modal-footer">
+                <button type="button" onclick="closeGuideModal()" class="btn-toy aa-btn-primary">¡Entendido! 👍</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE RESPALDO / DATOS / DOCENTE -->
+    <div id="data-modal" class="hidden aa-modal-backdrop">
+        <div class="aa-modal animate-pop">
+            <h3 class="aa-modal-title">💾 Respaldo, Portabilidad y Constancia</h3>
+            <p class="aa-muted">
+                El progreso se guarda en este navegador. Exporta un código de respaldo para pasarlo a otro equipo o revisarlo como docente.
+            </p>
+
+            <div class="aa-data-actions">
+                <button type="button" onclick="exportProgressCode()" class="btn-toy aa-btn-primary aa-btn-sm">📤 Copiar Código de Respaldo</button>
+                <button type="button" onclick="openCertificateModal()" class="btn-toy aa-btn-success aa-btn-sm">🎓 Ver Constancia Imprimible</button>
+            </div>
+
+            <label for="import-code-area" class="aa-label">Pegar código de respaldo para restaurar:</label>
+            <textarea id="import-code-area" rows="3" placeholder="Pega aquí tu código ASTROAULA-..." class="aa-textarea"></textarea>
+
+            <div id="data-status-msg" class="aa-status-msg"></div>
+
+            <div class="aa-modal-footer aa-space-between">
+                <button type="button" onclick="resetProgressConfirm()" class="btn-toy aa-btn-danger aa-btn-sm">🗑️ Reiniciar</button>
+                <div class="aa-row-gap">
+                    <button type="button" onclick="importProgressCode()" class="btn-toy aa-btn-accent aa-btn-sm">📥 Restaurar</button>
+                    <button type="button" onclick="closeDataModal()" class="btn-toy aa-btn-neutral aa-btn-sm">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONSTANCIA / BOLETÍN -->
+    <div id="certificate-modal" class="hidden aa-modal-backdrop">
+        <div class="aa-modal aa-modal-wide animate-pop">
+            <div id="certificate-printable" class="aa-cert-sheet">
+                <div class="aa-cert-header">
+                    <div class="aa-cert-kicker">ASTROAULA • CONSTANCIA DE AVANCE EDUCATIVO</div>
+                    <h3 class="aa-cert-title">Certificado de Práctica Matemática</h3>
+                </div>
+                <p class="aa-cert-lead">Se deja constancia del progreso registrado por el estudiante:</p>
+                <div id="cert-student-name" class="aa-cert-student">Explorador</div>
+                <div id="cert-stats-summary" class="aa-cert-grid"></div>
+                <div id="cert-breakdown" class="aa-cert-breakdown"></div>
+                <div class="aa-cert-foot">
+                    <span id="cert-date">Fecha: --</span>
+                    <span id="cert-code">Código: AA-0000</span>
+                </div>
+            </div>
+
+            <div class="aa-modal-footer">
+                <button type="button" onclick="window.print()" class="btn-toy aa-btn-primary">🖨️ Imprimir / Guardar PDF</button>
+                <button type="button" onclick="closeCertificateModal()" class="btn-toy aa-btn-neutral">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="aa-footer">
+        🌟 AstroAula • Educación Matemática Gratuita e Interactiva (Primaria 1°–6° y Bachillerato 1°–6°) 🌟
+    </footer>
+
+    <script src="./js/curriculum-primaria.js"></script>
+    <script src="./js/curriculum-media.js"></script>
+    <script src="./js/generators-primaria.js"></script>
+    <script src="./js/generators-media.js"></script>
+    <script src="./js/scratchpad.js"></script>
+    <script src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "AstroAula — Matemáticas Primaria y Bachillerato",
+  "short_name": "AstroAula",
+  "description": "Plataforma educativa interactiva y gratuita de matemáticas para 1° a 6° de Primaria y 1° a 6° de Bachillerato.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1e1b4b",
+  "theme_color": "#312e81",
+  "lang": "es"
+}
