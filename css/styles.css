@@ -71,7 +71,8 @@ body.theme-secondary {
     background-size: 340px 240px;
 }
 
-.hidden {
+.hidden,
+[hidden] {
     display: none !important;
 }
 

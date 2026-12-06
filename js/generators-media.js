@@ -4,7 +4,17 @@
 (function () {
     const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-    const shuffle = (arr) => arr.slice().sort(() => Math.random() - 0.5);
+    const shuffle = (arr) => {
+        const unique = Array.from(new Map(arr.map(item => [
+            item !== null && typeof item === "object" ? item : String(item),
+            item
+        ])).values());
+        for (let i = unique.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [unique[i], unique[j]] = [unique[j], unique[i]];
+        }
+        return unique;
+    };
 
     function makeOptions(correct, candidates) {
         const set = new Set([String(correct)]);
