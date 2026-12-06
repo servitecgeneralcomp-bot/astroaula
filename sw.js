@@ -1,20 +1,27 @@
-const CACHE_NAME = "astroaula-cache-v1";
+const CACHE_NAME = "astroaula-cache-v6";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./assets/icon-192.png",
+  "./assets/icon-512.png",
   "./css/styles.css",
   "./js/curriculum-primaria.js",
   "./js/curriculum-media.js",
   "./js/generators-primaria.js",
   "./js/generators-media.js",
   "./js/scratchpad.js",
+  "./js/pwa-install.js",
   "./js/app.js"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(
+        ASSETS.map(asset => new Request(new URL(asset, self.registration.scope), { cache: "reload" }))
+      ))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -39,7 +46,12 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => caches.match("./index.html"));
+        .catch(() => {
+          if (event.request.mode === "navigate") {
+            return caches.match("./index.html");
+          }
+          return Response.error();
+        });
     })
   );
 });

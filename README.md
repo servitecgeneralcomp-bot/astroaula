@@ -9,6 +9,7 @@ Plataforma educativa gratuita e interactiva de matemáticas para **Primaria (1°
 - **Modo Misión y Modo Práctica Libre:** alterna entre retos con energía/vidas o práctica guiada sin pérdida de energía.
 - **Pizarra integrada y Mini-Guías:** área de borrador táctil/mouse y explicaciones previas en cada fase.
 - **Respaldo portátil y Constancia imprimible:** exporta/restaura tu progreso mediante código `ASTROAULA-...` y genera una constancia imprimible/PDF.
+- **Privacidad:** la sincronización remota está temporalmente desactivada mientras se configura autenticación segura; el progreso local y el respaldo exportable siguen disponibles.
 
 ## Publicación gratuita (GitHub Pages / Vercel)
 1. Sube la carpeta `astroaula/` a un repositorio de GitHub.

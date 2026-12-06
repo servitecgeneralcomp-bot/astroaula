@@ -4,7 +4,17 @@
 (function () {
     const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-    const shuffle = (arr) => arr.slice().sort(() => Math.random() - 0.5);
+    const shuffle = (arr) => {
+        const unique = Array.from(new Map(arr.map(item => [
+            item !== null && typeof item === "object" ? item : String(item),
+            item
+        ])).values());
+        for (let i = unique.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [unique[i], unique[j]] = [unique[j], unique[i]];
+        }
+        return unique;
+    };
 
     function makeNumOptions(correct, offsets = [-3, -2, -1, 1, 2, 3, 5]) {
         const set = new Set([String(correct)]);
@@ -100,7 +110,7 @@
                     prompt: "¿Qué signo completa correctamente la comparación?",
                     visual: `<div class="aa-math-card">${a} &nbsp; [ ? ] &nbsp; ${b}</div>`,
                     correct: ans,
-                    options: shuffle([">", "<", "=", a === b ? "≠" : (a > b ? "<" : ">")]),
+                    options: shuffle([">", "<", "=", "≠"]),
                     hint: "El símbolo apunta con su abertura hacia el número mayor.",
                     explain: `${a} ${ans} ${b}.`
                 };
@@ -204,7 +214,7 @@
                     prompt: "Compara ambos números hasta 100:",
                     visual: `<div class="aa-math-card">${a} &nbsp; [ ? ] &nbsp; ${b}</div>`,
                     correct: ans,
-                    options: shuffle([">", "<", "=", a > b ? "<" : ">"]),
+                    options: shuffle([">", "<", "=", "≠"]),
                     hint: "Compara primero la decena (cifra de la izquierda).",
                     explain: `${a} ${ans} ${b}.`
                 };
@@ -517,7 +527,7 @@
                     prompt: "Compara ambos números decimales:",
                     visual: `<div class="aa-math-card">${a} &nbsp; [ ? ] &nbsp; ${b}</div>`,
                     correct: ans,
-                    options: shuffle([">", "<", "=", ans === ">" ? "<" : ">"]),
+                    options: shuffle([">", "<", "=", "≠"]),
                     hint: "Compara posición por posición desde la izquierda; 0.5 equivale a 0.50.",
                     explain: `${a} ${ans} ${b}.`
                 };

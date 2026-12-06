@@ -319,10 +319,40 @@ function findMission(missionId, track = state.activeTrack) {
 }
 
 function buildQuestion(type, track) {
-    if (track === "secondary" && typeof window.generateSecondaryQuestion === "function") {
-        return window.generateSecondaryQuestion(type);
+    const question = track === "secondary" && typeof window.generateSecondaryQuestion === "function"
+        ? window.generateSecondaryQuestion(type)
+        : window.generatePrimaryQuestion(type);
+
+    if (!question || !Array.isArray(question.options)) return question;
+
+    const options = Array.from(new Map(question.options.map(option => [String(option), option])).values());
+    if (!options.some(option => String(option) === String(question.correct))) {
+        options.unshift(question.correct);
     }
-    return window.generatePrimaryQuestion(type);
+
+    if (options.length < 4) {
+        const correct = String(question.correct);
+        const fraction = correct.match(/^(-?\d+)\/(\d+)$/);
+        const numeric = correct.match(/^(.*?)(-?\d+(?:\.\d+)?)(.*?)$/);
+        let offset = 1;
+        while (options.length < 4) {
+            let candidate;
+            if (fraction) {
+                candidate = `${fraction[1]}/${Number(fraction[2]) + offset}`;
+            } else if (numeric) {
+                candidate = `${numeric[1]}${Number(numeric[2]) + offset}${numeric[3]}`;
+            } else {
+                break;
+            }
+
+            if (!options.some(option => String(option) === candidate)) {
+                options.push(candidate);
+            }
+            offset++;
+        }
+    }
+
+    return { ...question, options };
 }
 
 function startMission(missionId, track = state.activeTrack) {
@@ -835,160 +865,8 @@ window.addEventListener("DOMContentLoaded", function () {
     loadState();
     renderGradesGrid();
     if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
-});
-/* ==========================================================================
-   SINCRONIZACIÓN EN LA NUBE CON SUPABASE (window.AstroCloud)
-   ========================================================================== */
-function getCloudStudentCode() {
-    const clean = String(state.playerName || "EXPLORADOR")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^A-Za-z0-9]/g, "")
-        .toUpperCase()
-        .slice(0, 14) || "EXPLORADOR";
-    return clean;
-}
-
-async function syncProfileToCloud(pullExistingProgress = true) {
-    if (!window.AstroCloud) return;
-    const codigo = getCloudStudentCode();
-    const pin = "1234";
-
-    try {
-        await window.AstroCloud.iniciarSesionEstudiante(codigo, pin);
-    } catch (_) {
-        try {
-            await window.AstroCloud.registrarEstudiante({
-                codigo_alumno: codigo,
-                nombre_completo: state.playerName,
-                nivel_grado: state.activeTrack === "secondary" ? "Bachillerato" : "Primaria",
-                pin_acceso: pin
-            });
-        } catch (err) {
-            console.warn("AstroCloud perfil:", err.message);
-            return;
-        }
-    }
-
-    if (pullExistingProgress) {
-        await pullProgressFromCloud(codigo);
-    }
-}
-
-async function pullProgressFromCloud(codigo = getCloudStudentCode()) {
-    if (!window.AstroCloud || !navigator.onLine) return;
-    try {
-        const rows = await window.AstroCloud.cargarProgresoNube(codigo);
-        if (!Array.isArray(rows) || rows.length === 0) return;
-
-        let changed = false;
-        rows.forEach(row => {
-            const extra = row.datos_extra || {};
-            if (extra.missionId) {
-                const stars = Number(row.puntaje || 0);
-                const prev = Number(state.completedMissions[extra.missionId] || 0);
-                if (stars > prev) {
-                    state.completedMissions[extra.missionId] = stars;
-                    changed = true;
-                }
-            }
-            if (typeof extra.totalGems === "number" && extra.totalGems > state.gems) {
-                state.gems = extra.totalGems;
-                changed = true;
-            }
-            if (Array.isArray(extra.unlockedBadges)) {
-                extra.unlockedBadges.forEach(bId => {
-                    if (!state.unlockedBadges.includes(bId)) {
-                        state.unlockedBadges.push(bId);
-                        changed = true;
-                    }
-                });
-            }
+        navigator.serviceWorker.register("./sw.js").catch(err => {
+            console.warn("No se pudo registrar el service worker:", err.message);
         });
-
-        if (changed) {
-            saveStateToLocalOnly();
-            applyTrackTheme(true);
-        }
-    } catch (err) {
-        console.warn("AstroCloud cargar:", err.message);
     }
-}
-
-async function pushMissionProgressToCloud(missionId, stars, won) {
-    if (!window.AstroCloud || !navigator.onLine) return;
-    const found = findMission(missionId, state.activeTrack);
-    const codigo = getCloudStudentCode();
-
-    try {
-        await syncProfileToCloud(false);
-        await window.AstroCloud.guardarProgresoNube({
-            codigo_alumno: codigo,
-            materia: "Matematicas",
-            tema: found ? `${found.grade.title} - ${found.mission.title}` : missionId,
-            puntaje: stars,
-            completado: Boolean(won),
-            datos_extra: {
-                missionId,
-                track: state.activeTrack,
-                grade: state.activeGrade,
-                avatar: state.avatar,
-                totalGems: state.gems,
-                unlockedBadges: state.unlockedBadges
-            }
-        });
-    } catch (err) {
-        console.warn("AstroCloud guardar:", err.message);
-    }
-}
-
-function saveStateToLocalOnly() {
-    try {
-        const payload = {
-            playerName: state.playerName,
-            avatar: state.avatar,
-            sound: state.sound,
-            gems: state.gems,
-            completedMissions: state.completedMissions,
-            unlockedBadges: state.unlockedBadges,
-            activeTrack: state.activeTrack
-        };
-        localStorage.setItem("astroaula_state_v2", JSON.stringify(payload));
-    } catch (e) {}
-    updateTopBarUI();
-}
-
-/* Enganches no invasivos sin alterar tus funciones originales */
-const _originalSaveState = saveState;
-saveState = function () {
-    _originalSaveState();
-    if (navigator.onLine && window.AstroCloud) {
-        syncProfileToCloud(false);
-    }
-};
-
-const _originalSaveProfile = saveProfile;
-saveProfile = function () {
-    _originalSaveProfile();
-    syncProfileToCloud(true);
-};
-
-const _originalFinishMission = finishMission;
-finishMission = function (won) {
-    const missionId = state.activeMissionId;
-    _originalFinishMission(won);
-    if (won && missionId) {
-        const stars = Number(state.completedMissions[missionId] || 0);
-        pushMissionProgressToCloud(missionId, stars, won);
-    }
-};
-
-window.addEventListener("DOMContentLoaded", () => {
-    loadState();
-    const gradesHidden = document.getElementById("view-grades")?.classList.contains("hidden");
-    if (gradesHidden) navigate("grades");
-    else renderGradesGrid();
-    syncProfileToCloud(true);
 });
