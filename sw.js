@@ -1,11 +1,13 @@
-const CACHE_NAME = "astroaula-cache-v6";
+const CACHE_NAME = "astroaula-cache-v7";
 const ASSETS = [
   "./",
   "./index.html",
+  "./portada.html",
   "./manifest.json",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
   "./css/styles.css",
+  "./css/portada.css",
   "./js/curriculum-primaria.js",
   "./js/curriculum-media.js",
   "./js/generators-primaria.js",
@@ -15,14 +17,20 @@ const ASSETS = [
   "./js/app.js"
 ];
 
+async function precache() {
+  const cache = await caches.open(CACHE_NAME);
+  await Promise.all(ASSETS.map(async (asset) => {
+    const clean = new URL(asset, self.registration.scope);
+    const bust = new URL(clean.href);
+    bust.searchParams.set("astro-cache", CACHE_NAME);
+    const response = await fetch(bust.href, { cache: "reload" });
+    if (!response.ok) throw new Error("No se pudo guardar " + asset);
+    await cache.put(clean.href, response);
+  }));
+}
+
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(
-        ASSETS.map(asset => new Request(new URL(asset, self.registration.scope), { cache: "reload" }))
-      ))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil(precache().then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -35,6 +43,22 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          if (res && res.ok && res.type === "basic") {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(event.request).then((hit) => hit || caches.match("./portada.html") || caches.match("./index.html")))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
@@ -46,12 +70,7 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => {
-          if (event.request.mode === "navigate") {
-            return caches.match("./index.html");
-          }
-          return Response.error();
-        });
+        .catch(() => Response.error());
     })
   );
 });

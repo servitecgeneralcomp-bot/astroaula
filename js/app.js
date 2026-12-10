@@ -865,6 +865,12 @@ window.addEventListener("DOMContentLoaded", function () {
     loadState();
     renderGradesGrid();
     if ("serviceWorker" in navigator) {
+        var refreshed = false;
+        navigator.serviceWorker.addEventListener("controllerchange", function () {
+            if (refreshed) return;
+            refreshed = true;
+            location.reload();
+        });
         navigator.serviceWorker.register("./sw.js").catch(err => {
             console.warn("No se pudo registrar el service worker:", err.message);
         });

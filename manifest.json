@@ -2,7 +2,7 @@
   "name": "AstroAula — Matemáticas Primaria y Bachillerato",
   "short_name": "AstroAula",
   "description": "AstroAula, un software de ServiTecGeneralComp. Plataforma educativa interactiva y gratuita de matemáticas para 1° a 6° de Primaria y 1° a 6° de Bachillerato.",
-  "start_url": "./index.html",
+  "start_url": "./portada.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#1e1b4b",

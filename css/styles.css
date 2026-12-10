@@ -259,6 +259,11 @@ body.theme-secondary {
     display: flex;
     align-items: center;
     gap: 6px;
+    flex-wrap: wrap;
+}
+
+.aa-nav a {
+    text-decoration: none;
 }
 
 /* Botones 3D */
@@ -1272,6 +1277,10 @@ body.theme-secondary {
     font-weight: 700;
     text-align: center;
     z-index: 10;
+}
+
+.aa-footer a {
+    color: #ffffff;
 }
 
 #confetti-canvas {

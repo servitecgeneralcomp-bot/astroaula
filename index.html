@@ -6,6 +6,14 @@
     <meta name="theme-color" content="#312e81">
     <meta name="description" content="AstroAula, un software de ServiTecGeneralComp: plataforma educativa gratuita e interactiva de matemáticas para Primaria (1° a 6° grado) y Bachillerato / Secundaria (1° a 6° año), con modo práctica, pizarra y soporte offline.">
     <title>AstroAula 🚀 Matemáticas Primaria y Bachillerato</title>
+    <script>
+      (function () {
+        try {
+          if (new URLSearchParams(location.search).get("app") === "1") return;
+          location.replace("./portada.html");
+        } catch (e) {}
+      })();
+    </script>
     <link rel="manifest" href="./manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,6 +75,8 @@
                 <button type="button" id="btn-instalar-app" onclick="window.AstroPWA.instalarApp()" class="btn-toy aa-btn-success" title="Instalar AstroAula como aplicación" aria-label="Instalar AstroAula">
                     <span>📲</span> <span class="aa-hide-sm">Instalar</span>
                 </button>
+                <a href="./portada.html" class="btn-toy aa-btn-neutral">Presentación</a>
+                <a href="https://servitecgeneralcomp-bot.github.io/astroaula-intercursos/portada.html" class="btn-toy aa-btn-neutral">Intercursos</a>
             </nav>
         </div>
     </header>
@@ -342,6 +352,7 @@
 
     <footer class="aa-footer">
         🌟 AstroAula • Educación Matemática Gratuita e Interactiva (Primaria 1°–6° y Bachillerato 1°–6°) 🌟
+        <br><a href="./portada.html">Presentación</a> · <a href="https://servitecgeneralcomp-bot.github.io/astroaula-intercursos/portada.html">Intercursos</a>
         <br>AstroAula, un software de ServiTecGeneralComp
     </footer>
 
