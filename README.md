@@ -1,6 +1,6 @@
 # AstroAula 🚀🔬
 
-Plataforma educativa gratuita e interactiva de matemáticas para **Primaria (1° a 6° grado)** y **Bachillerato / Secundaria (1° a 6° año)**, diseñada para funcionar sin backend costoso y con soporte **PWA / offline**.
+AstroAula, un software de **ServiTecGeneralComp**: plataforma educativa gratuita e interactiva de matemáticas para **Primaria (1° a 6° grado)** y **Bachillerato / Secundaria (1° a 6° año)**, diseñada para funcionar sin backend costoso y con soporte **PWA / offline**.
 
 ## Características principales
 - **Dos recorridos adaptativos:**
